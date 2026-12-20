@@ -1,0 +1,93 @@
+diff --git a/infra/cdk.json b/infra/cdk.json
+index 646b4dd..8b27ad2 100644
+--- a/infra/cdk.json
++++ b/infra/cdk.json
+@@ -1,6 +1,9 @@
+ {
+   "app": "node src/app.mjs",
+   "context": {
+-    "@aws-cdk/core:newStyleStackSynthesis": true
++    "@aws-cdk/core:newStyleStackSynthesis": true,
++    "@aws-cdk/aws-rds:preventRenderingDeprecatedCredentials": true,
++    "devDatabaseSnapshot": "georgedallaswebsite-dev-winddown-20261220-prodkey",
++    "prodDatabaseSnapshot": "georgedallaswebsite-prod-winddown-20261220"
+   }
+ }
+diff --git a/infra/src/database-foundation.mjs b/infra/src/database-foundation.mjs
+index dba4541..b3d9070 100644
+--- a/infra/src/database-foundation.mjs
++++ b/infra/src/database-foundation.mjs
+@@ -73,15 +73,15 @@ export class DatabaseFoundation {
+ 
+     // Aurora Serverless v2 with scale-to-zero: compute pauses after idle time
+     // so the low-traffic CMS database costs nothing between editing sessions.
+-    return new rds.DatabaseCluster(scope, "PostgresDatabase", {
++    const snapshotIdentifier = scope.node.tryGetContext(`${this.environment.id}DatabaseSnapshot`);
++    const settings = {
+       clusterIdentifier: buildResourceName(this.environment.id, "postgres"),
+       defaultDatabaseName: "georgedallas",
+       engine: rds.DatabaseClusterEngine.auroraPostgres({
+-        version: rds.AuroraPostgresEngineVersion.VER_16_6
+-      }),
+-      credentials: rds.Credentials.fromGeneratedSecret("payload_cms", {
+-        secretName: buildSecretName(this.environment.id, "database-credentials"),
+-        encryptionKey: this.securityFoundation.key
++        // A snapshot can't be restored into an older engine version than its own.
++        version: snapshotIdentifier
++          ? rds.AuroraPostgresEngineVersion.of("16.13", "16")
++          : rds.AuroraPostgresEngineVersion.VER_16_6
+       }),
+       vpc: this.vpc,
+       vpcSubnets: {
+@@ -103,7 +103,22 @@ export class DatabaseFoundation {
+       },
+       deletionProtection: isProduction,
+       removalPolicy: isProduction ? RemovalPolicy.SNAPSHOT : RemovalPolicy.DESTROY
+-    });
++    };
++    const secret = {
++      secretName: buildSecretName(this.environment.id, "database-credentials"),
++      encryptionKey: this.securityFoundation.key
++    };
++
++    return snapshotIdentifier
++      ? new rds.DatabaseClusterFromSnapshot(scope, "PostgresDatabase", {
++          ...settings,
++          snapshotIdentifier,
++          snapshotCredentials: rds.SnapshotCredentials.fromGeneratedSecret("payload_cms", secret)
++        })
++      : new rds.DatabaseCluster(scope, "PostgresDatabase", {
++          ...settings,
++          credentials: rds.Credentials.fromGeneratedSecret("payload_cms", secret)
++        });
+   }
+ 
+   grantRuntimeAccess() {
+diff --git a/infra/src/media-foundation.mjs b/infra/src/media-foundation.mjs
+index 4616f85..3350734 100644
+--- a/infra/src/media-foundation.mjs
++++ b/infra/src/media-foundation.mjs
+@@ -25,7 +25,8 @@ export class MediaFoundation {
+       encryption: s3.BucketEncryption.S3_MANAGED,
+       enforceSSL: true,
+       versioned: isProduction,
+-      removalPolicy: isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
++      // A redeploy can only take over a bucket that its stack would keep.
++      removalPolicy: RemovalPolicy.RETAIN,
+       autoDeleteObjects: false,
+       cors: [
+         {
+diff --git a/infra/src/site-hosting.mjs b/infra/src/site-hosting.mjs
+index d318cc3..6d8f718 100644
+--- a/infra/src/site-hosting.mjs
++++ b/infra/src/site-hosting.mjs
+@@ -66,7 +66,8 @@ export class SiteHosting {
+       encryption: s3.BucketEncryption.S3_MANAGED,
+       enforceSSL: true,
+       versioned: isProduction,
+-      removalPolicy: isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
++      // A redeploy can only take over a bucket that its stack would keep.
++      removalPolicy: RemovalPolicy.RETAIN,
+       autoDeleteObjects: false
+     });
+   }
