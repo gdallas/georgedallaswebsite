@@ -63,3 +63,31 @@ index dba4541..b3d9070 100644
    }
  
    grantRuntimeAccess() {
+diff --git a/infra/src/media-foundation.mjs b/infra/src/media-foundation.mjs
+index 4616f85..3350734 100644
+--- a/infra/src/media-foundation.mjs
++++ b/infra/src/media-foundation.mjs
+@@ -25,7 +25,8 @@ export class MediaFoundation {
+       encryption: s3.BucketEncryption.S3_MANAGED,
+       enforceSSL: true,
+       versioned: isProduction,
+-      removalPolicy: isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
++      // A redeploy can only take over a bucket that its stack would keep.
++      removalPolicy: RemovalPolicy.RETAIN,
+       autoDeleteObjects: false,
+       cors: [
+         {
+diff --git a/infra/src/site-hosting.mjs b/infra/src/site-hosting.mjs
+index d318cc3..6d8f718 100644
+--- a/infra/src/site-hosting.mjs
++++ b/infra/src/site-hosting.mjs
+@@ -66,7 +66,8 @@ export class SiteHosting {
+       encryption: s3.BucketEncryption.S3_MANAGED,
+       enforceSSL: true,
+       versioned: isProduction,
+-      removalPolicy: isProduction ? RemovalPolicy.RETAIN : RemovalPolicy.DESTROY,
++      // A redeploy can only take over a bucket that its stack would keep.
++      removalPolicy: RemovalPolicy.RETAIN,
+       autoDeleteObjects: false
+     });
+   }

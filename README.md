@@ -1,5 +1,7 @@
 # George Dallas Website
 
+> **Offline since 20 December 2026** to save money. The code, the content and the images are kept. To bring the site back, follow [`docs/runbooks/bring-the-site-back.md`](docs/runbooks/bring-the-site-back.md).
+
 Personal website and publishing hub for George Dallas.
 
 This project is intended to be more than a static personal homepage. It is a public website backed by a private, enjoyable, database-powered CMS so that writing, updating, publishing, importing, and maintaining content feels easy enough to do regularly.

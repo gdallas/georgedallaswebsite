@@ -97,6 +97,14 @@ CMS_EMAIL/CMS_PASSWORD for weekly content-checks workflow.
   wordpressOriginalId.
 - `infra/cdk.context.json` stays committed.
 
+## State (2026-12-20: OFFLINE)
+
+**Both environments are switched off to save money.** The stacks in
+ca-central-1 are deleted and the deploy workflows are disabled. Don't deploy or
+enable a workflow until George wants the site back. The way back is
+`docs/runbooks/bring-the-site-back.md`. The rest of this file describes the
+site as it runs.
+
 ## State (2026-07-06 — LAUNCHED)
 
 **Production is live at georgedallas.com** (launched 2026-07-06: 13 posts +

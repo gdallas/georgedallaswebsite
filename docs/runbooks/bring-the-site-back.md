@@ -70,7 +70,7 @@ aws rds delete-db-cluster --region ca-central-1 --db-cluster-identifier scratch-
    cd infra
    ```
 
-   The change builds each database from its snapshot instead of creating an empty one. **It has to stay in the code for good.** If a later deploy runs without it, AWS replaces the database with an empty one.
+   The change does two things. It builds each database from its snapshot instead of creating an empty one, and it lets dev take over the buckets that were kept. **It has to stay in the code for good.** If a later deploy runs without it, AWS replaces the database with an empty one.
 
 2. **Create the dev foundation:** network, secrets and database. This takes about 20 minutes.
 
@@ -139,6 +139,7 @@ npx cdk deploy prod-cms --exclusively --import-existing-resources
 ## If something goes wrong
 
 - **"Already exists":** the command was missing `--import-existing-resources`.
+- **"Needs a DeletionPolicy of 'Retain'":** the bucket part of the patch is missing.
 - **AWS no longer offers database version 16.13:** change it to the next 16 release in `infra/src/database-foundation.mjs`. It can't be older than 16.13, because a snapshot can't be restored into an older version.
 - **The CMS can't sign in to its database:** check that all three settings from the patch are in `infra/cdk.json`. Without `preventRenderingDeprecatedCredentials`, the CMS gets the wrong password.
 - **A stack is stuck:** delete it and deploy it again. The snapshots are not touched by this.
