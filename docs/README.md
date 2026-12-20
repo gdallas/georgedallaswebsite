@@ -49,6 +49,7 @@ George has registered `georgedallas.com`. Planning documents should use:
 - [`runbooks/infra-security.md`](runbooks/infra-security.md)
 - [`runbooks/database-infrastructure.md`](runbooks/database-infrastructure.md)
 - [`runbooks/database-backup-restore.md`](runbooks/database-backup-restore.md)
+- [`runbooks/bring-the-site-back.md`](runbooks/bring-the-site-back.md): the way back after the December 2026 switch-off
 - [`runbooks/media-storage.md`](runbooks/media-storage.md)
 - [`runbooks/cms-security.md`](runbooks/cms-security.md)
 - [`runbooks/cms-content-model.md`](runbooks/cms-content-model.md)
